@@ -2669,6 +2669,7 @@
       LEAD_ENDPOINT: '',
       LOGO_SRC: './assets/logo.png',
       VIDEO_BASE_URL: './LHR/',
+      VIDEO_FALLBACK_BASE_URL: 'https://media.githubusercontent.com/media/poojaswain1624-arch/lhr_landing_page/main/LHR/',
       HERO_REEL_CLIP_SECONDS: 7,
       GTM_ID: '',
       GA4_ID: '',
@@ -3415,6 +3416,8 @@
       if (!video) return;
 
       let currentIndex = 0;
+      let activeBaseUrl = CONFIG.VIDEO_BASE_URL;
+      let triedFallback = false;
 
       function playClip(index) {
         currentIndex = ((index % HERO_REEL_CLIPS.length) + HERO_REEL_CLIPS.length) % HERO_REEL_CLIPS.length;
@@ -3423,7 +3426,7 @@
 
         video.pause();
         video.muted = true;
-        video.src = encodeURI(CONFIG.VIDEO_BASE_URL + clip.file);
+        video.src = encodeURI(activeBaseUrl + clip.file);
         video.load();
         const playback = video.play();
         if (playback && typeof playback.catch === 'function') {
@@ -3431,19 +3434,31 @@
         }
       }
 
+      function handleVideoError() {
+        if (!triedFallback && CONFIG.VIDEO_FALLBACK_BASE_URL && activeBaseUrl !== CONFIG.VIDEO_FALLBACK_BASE_URL) {
+          triedFallback = true;
+          activeBaseUrl = CONFIG.VIDEO_FALLBACK_BASE_URL;
+          playClip(currentIndex);
+          return;
+        }
+        playClip(currentIndex + 1);
+      }
+
       video.addEventListener('ended', () => {
         playClip(currentIndex + 1);
       });
 
-      video.addEventListener('error', () => {
-        playClip(currentIndex + 1);
-      });
+      video.addEventListener('error', handleVideoError);
 
-      // Start automatic muted playback of Clip 01 on load
-      video.muted = true;
-      const initialPlay = video.play();
-      if (initialPlay && typeof initialPlay.catch === 'function') {
-        initialPlay.catch(() => {});
+      // Start automatic muted playback of Clip 01 on load (or switch to LFS CDN if local file failed)
+      if (video.error) {
+        handleVideoError();
+      } else {
+        video.muted = true;
+        const initialPlay = video.play();
+        if (initialPlay && typeof initialPlay.catch === 'function') {
+          initialPlay.catch(() => {});
+        }
       }
     }
 
