@@ -35,7 +35,7 @@
   function decorateLinks() {
     document.querySelectorAll('a[href]').forEach(link => {
       const url = new URL(link.href, location.href);
-      if (!/^https?:$/.test(url.protocol) || !/(?:lhr|hifu|hydrafacial|iv)-lp(?:\.html)?\/?$/.test(url.pathname)) return;
+      if (!/^https?:$/.test(url.protocol) || !/\/(?:(?:lhr|hifu|hydrafacial|iv)-lp(?:\.html)?|lhr|hifu|hydrafacial|ivtreatments)\/?$/i.test(url.pathname)) return;
       if (url.origin !== location.origin && url.hostname !== 'appointment.misskin.in') return;
       keys.forEach(key => { if (tracking[key] && !url.searchParams.has(key)) url.searchParams.set(key, tracking[key]); });
       if (link.href !== url.href) link.href = url.href;
