@@ -1989,6 +1989,7 @@
       background: var(--sand);
     }
   </style>
+  <script src="./app.js" data-treatment="LHR"></script>
 </head>
 <body>
   <a href="#main-content" class="sr-only">Skip to main content</a>
@@ -2487,6 +2488,14 @@
           </p>
 
           <form id="full-lead-form" novalidate>
+            <input type="hidden" name="gclid" value="">
+            <input type="hidden" name="utm_source" value="">
+            <input type="hidden" name="utm_medium" value="">
+            <input type="hidden" name="utm_campaign" value="">
+            <input type="hidden" name="utm_term" value="">
+            <input type="hidden" name="utm_content" value="">
+            <input type="hidden" name="landing_page" value="">
+            <input type="hidden" name="ad_group" value="">
             <div class="form-grid">
               <div class="field">
                 <label for="lead-name" data-i18n="fieldName">Full name *</label>
@@ -2666,7 +2675,7 @@
     const CONFIG = {
       /* LOUD NOTICE: LEAD_ENDPOINT must be a backend/serverless function that forwards leads
          to your CRM. NEVER put CRM API keys or secrets in this HTML file. */
-      LEAD_ENDPOINT: '',
+      // Lead endpoints are configured in app.js.
       LOGO_SRC: './assets/logo.png',
       VIDEO_BASE_URL: './LHR/',
       VIDEO_FALLBACK_BASE_URL: 'https://media.githubusercontent.com/media/poojaswain1624-arch/lhr_landing_page/main/LHR/',
@@ -3323,11 +3332,11 @@
 
         if (hasError) return;
 
-        if (!CONFIG.LEAD_ENDPOINT) {
+        if (!window.LeadForms.ready()) {
           renderStatus(
             statusEl,
             'warm',
-            '<strong>Developer notice:</strong> <code>CONFIG.LEAD_ENDPOINT</code> is not configured yet. No submission was sent. Connect a backend/serverless endpoint before launch.'
+            '<strong>Developer notice:</strong> <code>app.js</code> needs the deployed Google Sheets Web App URL before launch.'
           );
           return;
         }
@@ -3369,11 +3378,7 @@
         submitBtn.disabled = true;
 
         try {
-          const res = await fetch(CONFIG.LEAD_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
+          const res = await window.LeadForms.submit(payload, form);
 
           if (!res.ok) throw new Error('HTTP ' + res.status);
 
